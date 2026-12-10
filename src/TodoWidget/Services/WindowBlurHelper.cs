@@ -19,12 +19,12 @@ public static class WindowBlurHelper
         int cornerPreference = DwmwcpRound;
         DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref cornerPreference, sizeof(int));
 
-        // Use Acrylic blur with ~70% transparency (low alpha tint 0x33 = ~20% frost tint)
+        // Clean high-transparency frosted glass blur (no muddy dark veil)
         var accent = new AccentPolicy
         {
             AccentState = AccentState.AccentEnableAcrylicBlurBehind,
             AccentFlags = 2,
-            GradientColor = unchecked((int)0x33F6FAFD) // AABBGGRR: ~20% frost white tint
+            GradientColor = unchecked((int)0x12FFFFFF) // AABBGGRR: ~7% ultra-light frost tint
         };
 
         var accentSize = Marshal.SizeOf(accent);

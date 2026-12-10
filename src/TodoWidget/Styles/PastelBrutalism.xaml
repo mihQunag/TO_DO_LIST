@@ -4,44 +4,28 @@
     <!-- Cartoon Font Family -->
     <FontFamily x:Key="CartoonFont">Comic Sans MS, Arial Rounded MT Bold, Segoe UI</FontFamily>
 
-    <!-- Pastel Neo-Brutalism + 70% Transparent Frosted Glass Palette -->
-    <SolidColorBrush x:Key="InkBrush" Color="#242424"/>
-    <SolidColorBrush x:Key="MutedInkBrush" Color="#4F5856"/>
-    <SolidColorBrush x:Key="PlaceholderBrush" Color="#7C8389"/>
-    <SolidColorBrush x:Key="DividerBrush" Color="#B0242424"/>
+    <!-- Pastel Neo-Brutalism + Ultra-Clear Frosted Glass Palette -->
+    <SolidColorBrush x:Key="InkBrush" Color="#1F1F1F"/>
+    <SolidColorBrush x:Key="MutedInkBrush" Color="#3F4745"/>
+    <SolidColorBrush x:Key="PlaceholderBrush" Color="#5F676D"/>
 
-    <!-- ~70% transparent frosted glass card fill (~30% white frost over Acrylic blur) -->
-    <SolidColorBrush x:Key="CardGlassBrush" Color="#4DFFFFFF"/>
-    <SolidColorBrush x:Key="InputGlassBrush" Color="#B8FFFFFF"/>
-    <SolidColorBrush x:Key="MintHeaderBrush" Color="#D88CD8C7"/>
-    <SolidColorBrush x:Key="MintDoneBgBrush" Color="#C8CCF2E8"/>
-    <SolidColorBrush x:Key="CreamTaskBgBrush" Color="#C8FAF3E3"/>
-    <SolidColorBrush x:Key="PinkAccentBrush" Color="#E0FFD1E3"/>
-    <SolidColorBrush x:Key="PinkAccentHoverBrush" Color="#F0FFBDD7"/>
-    <SolidColorBrush x:Key="StatsBarMintBrush" Color="#E68CD8C7"/>
-    <SolidColorBrush x:Key="StatsBarTodayBrush" Color="#F0FFD1E3"/>
-
-    <!-- Crisp Hard Offset Shadows -->
-    <DropShadowEffect x:Key="HardShadowMd"
-                      BlurRadius="0"
-                      ShadowDepth="4"
-                      Direction="315"
-                      Color="#242424"
-                      Opacity="0.95"/>
-
-    <DropShadowEffect x:Key="HardShadowSm"
-                      BlurRadius="0"
-                      ShadowDepth="2.5"
-                      Direction="315"
-                      Color="#242424"
-                      Opacity="0.95"/>
+    <!-- High-transparency frosted glass (~82% transparent) -->
+    <SolidColorBrush x:Key="CardGlassBrush" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="InputGlassBrush" Color="#55FFFFFF"/>
+    <SolidColorBrush x:Key="MintHeaderBrush" Color="#CC8CD8C7"/>
+    <SolidColorBrush x:Key="MintDoneBgBrush" Color="#A8CCF2E8"/>
+    <SolidColorBrush x:Key="CreamTaskBgBrush" Color="#A8FAF3E3"/>
+    <SolidColorBrush x:Key="PinkAccentBrush" Color="#CCFFD1E3"/>
+    <SolidColorBrush x:Key="PinkAccentHoverBrush" Color="#E6FFBDD7"/>
+    <SolidColorBrush x:Key="StatsBarMintBrush" Color="#D88CD8C7"/>
+    <SolidColorBrush x:Key="StatsBarTodayBrush" Color="#E6FFD1E3"/>
 
     <!-- Pink Add Button (inside card) -->
     <Style x:Key="AddButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="{StaticResource PinkAccentBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource CartoonFont}"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="BorderThickness" Value="1.5,0,0,0"/>
@@ -53,7 +37,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="0,8,8,0">
+                            CornerRadius="0,7,7,0">
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
                     </Border>
@@ -72,25 +56,24 @@
 
     <!-- Top-Right Bar Chart Stats Toggle Button -->
     <Style x:Key="StatsToggleButtonStyle" TargetType="Button">
-        <Setter Property="Width" Value="30"/>
-        <Setter Property="Height" Value="28"/>
+        <Setter Property="Width" Value="26"/>
+        <Setter Property="Height" Value="24"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Background" Value="#C8FFFFFF"/>
+        <Setter Property="Background" Value="#88FFFFFF"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd"
-                            CornerRadius="8"
+                            CornerRadius="7"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{StaticResource InkBrush}"
-                            BorderThickness="1.5">
-                        <!-- 3-Bar Chart Vector Icon -->
-                        <Canvas Width="16" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Rectangle Canvas.Left="1" Canvas.Top="7" Width="3.5" Height="6" RadiusX="1" RadiusY="1"
+                            BorderThickness="1.4,1.4,2.4,2.4">
+                        <Canvas Width="14" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Rectangle Canvas.Left="0.5" Canvas.Top="6" Width="3" Height="5.5" RadiusX="0.8" RadiusY="0.8"
                                        Fill="{StaticResource MintHeaderBrush}" Stroke="{StaticResource InkBrush}" StrokeThickness="1"/>
-                            <Rectangle Canvas.Left="6.2" Canvas.Top="2" Width="3.5" Height="11" RadiusX="1" RadiusY="1"
+                            <Rectangle Canvas.Left="5.2" Canvas.Top="1.5" Width="3" Height="10" RadiusX="0.8" RadiusY="0.8"
                                        Fill="{StaticResource PinkAccentBrush}" Stroke="{StaticResource InkBrush}" StrokeThickness="1"/>
-                            <Rectangle Canvas.Left="11.4" Canvas.Top="4.5" Width="3.5" Height="8.5" RadiusX="1" RadiusY="1"
+                            <Rectangle Canvas.Left="10" Canvas.Top="4" Width="3" Height="7.5" RadiusX="0.8" RadiusY="0.8"
                                        Fill="{StaticResource MintHeaderBrush}" Stroke="{StaticResource InkBrush}" StrokeThickness="1"/>
                         </Canvas>
                     </Border>
@@ -109,23 +92,23 @@
 
     <!-- Circular Delete (X) Button -->
     <Style x:Key="CircleDeleteButtonStyle" TargetType="Button">
-        <Setter Property="Width" Value="24"/>
-        <Setter Property="Height" Value="24"/>
+        <Setter Property="Width" Value="20"/>
+        <Setter Property="Height" Value="20"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Background" Value="#D8FFFFFF"/>
+        <Setter Property="Background" Value="#B0FFFFFF"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd"
-                            Width="24"
-                            Height="24"
-                            CornerRadius="12"
+                            Width="20"
+                            Height="20"
+                            CornerRadius="10"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{StaticResource InkBrush}"
-                            BorderThickness="1.5">
-                        <Path Data="M 0,0 L 8,8 M 8,0 L 0,8"
+                            BorderThickness="1.4">
+                        <Path Data="M 0,0 L 6.5,6.5 M 6.5,0 L 0,6.5"
                               Stroke="{StaticResource InkBrush}"
-                              StrokeThickness="1.8"
+                              StrokeThickness="1.6"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
                               HorizontalAlignment="Center"
@@ -143,21 +126,21 @@
 
     <!-- Subtle Demo Close Button -->
     <Style x:Key="WindowCloseButtonStyle" TargetType="Button">
-        <Setter Property="Width" Value="28"/>
-        <Setter Property="Height" Value="28"/>
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Background" Value="#B0FFFFFF"/>
+        <Setter Property="Background" Value="#88FFFFFF"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd"
-                            CornerRadius="8"
+                            CornerRadius="7"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{StaticResource InkBrush}"
-                            BorderThickness="1.5">
-                        <Path Data="M 0,0 L 8,8 M 8,0 L 0,8"
+                            BorderThickness="1.4,1.4,2.4,2.4">
+                        <Path Data="M 0,0 L 7,7 M 7,0 L 0,7"
                               Stroke="{StaticResource InkBrush}"
-                              StrokeThickness="1.7"
+                              StrokeThickness="1.6"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
                               HorizontalAlignment="Center"

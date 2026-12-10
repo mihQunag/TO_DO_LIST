@@ -221,7 +221,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void RefreshStats()
     {
         DailyStats.Clear();
-        foreach (var bar in _store.GetRecentDailyStats(days: 7, maxBarHeight: 110.0))
+        foreach (var bar in _store.GetRecentDailyStats(days: 7, maxBarHeight: 76.0))
         {
             DailyStats.Add(bar);
         }
