@@ -10,12 +10,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
 {
     private readonly TodoStore _store;
     private readonly string? _storagePath;
-    private TodoFilter _activeFilter = TodoFilter.All;
     private string _newItemText = string.Empty;
     private bool _isEditingSlogan;
     private string _sloganEditBuffer = string.Empty;
+    private bool _isStatsView;
 
     public ObservableCollection<TodoItemViewModel> VisibleItems { get; } = new();
+    public ObservableCollection<DailyStatBar> DailyStats { get; } = new();
 
     public string NewItemText
     {
@@ -52,45 +53,33 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    public TodoFilter ActiveFilter
+    public bool IsStatsView
     {
-        get => _activeFilter;
+        get => _isStatsView;
         set
         {
-            if (_activeFilter == value) return;
-            _activeFilter = value;
+            if (_isStatsView == value) return;
+            _isStatsView = value;
             OnPropertyChanged();
-            OnPropertyChanged(nameof(IsAllSelected));
-            OnPropertyChanged(nameof(IsInProgressSelected));
-            OnPropertyChanged(nameof(IsCompletedSelected));
-            RefreshVisibleItems();
+            OnPropertyChanged(nameof(IsListView));
+            if (_isStatsView)
+            {
+                RefreshStats();
+            }
         }
     }
 
-    public bool IsAllSelected => _activeFilter == TodoFilter.All;
-    public bool IsInProgressSelected => _activeFilter == TodoFilter.InProgress;
-    public bool IsCompletedSelected => _activeFilter == TodoFilter.Completed;
-
+    public bool IsListView => !_isStatsView;
     public bool HasAnyItems => _store.TotalCount > 0;
     public bool IsEmpty => _store.TotalCount == 0;
-    public bool HasCompletedItems => _store.CompletedCount > 0;
-    public bool HasRemainingItems => _store.RemainingCount > 0;
-
-    // Matches the 4 reference screenshots:
-    // - Mark All Done button shows whenever there is at least 1 item.
-    // - In Progress / Completed / Clear Completed show when at least 1 item is completed.
-    // - Finish all shows when at least 1 item is not completed.
-    // - Clear All & Export data show when there is at least 1 item.
-    public bool ShowMarkAllDone => HasAnyItems;
-    public bool ShowFilterTabs => HasCompletedItems;
-    public bool ShowFinishAll => HasRemainingItems;
-    public bool ShowClearCompleted => HasCompletedItems;
-    public bool ShowClearAll => HasAnyItems;
-    public bool ShowExportData => HasAnyItems;
 
     public string RemainingText => _store.TotalCount == 0
         ? string.Empty
         : $"{_store.RemainingCount} items remaining";
+
+    public int CompletedTodayCount => _store.GetCompletedTodayCount();
+    public int CompletedLast7DaysCount => DailyStats.Sum(d => d.Count);
+    public string StatsSummaryText => $"Today: {CompletedTodayCount}   •   Last 7 days: {CompletedLast7DaysCount}";
 
     public MainViewModel(TodoStore? store = null, string? storagePath = null)
     {
@@ -99,6 +88,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
             string.IsNullOrEmpty(storagePath) ? null : TodoPersistence.Load(storagePath));
         _sloganEditBuffer = _store.Slogan;
         RefreshAll();
+    }
+
+    public void ToggleStatsView()
+    {
+        IsStatsView = !IsStatsView;
     }
 
     public bool AddNewItem()
@@ -117,11 +111,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         if (!_store.Toggle(id))
             return;
-
-        if (_store.CompletedCount == 0 && _activeFilter != TodoFilter.All)
-        {
-            _activeFilter = TodoFilter.All;
-        }
 
         Persist();
         RefreshAll();
@@ -166,11 +155,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (!_store.Delete(id))
             return;
 
-        if (_store.CompletedCount == 0 && _activeFilter != TodoFilter.All)
-        {
-            _activeFilter = TodoFilter.All;
-        }
-
         Persist();
         RefreshAll();
     }
@@ -182,39 +166,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         Persist();
         RefreshVisibleItems();
-    }
-
-    public void MarkAllDone()
-    {
-        if (!_store.MarkAllDone())
-            return;
-
-        Persist();
-        RefreshAll();
-    }
-
-    public void ClearCompleted()
-    {
-        if (_store.ClearCompleted() == 0)
-            return;
-
-        if (_activeFilter == TodoFilter.Completed || _store.CompletedCount == 0)
-        {
-            _activeFilter = TodoFilter.All;
-        }
-
-        Persist();
-        RefreshAll();
-    }
-
-    public void ClearAll()
-    {
-        if (_store.ClearAll() == 0)
-            return;
-
-        _activeFilter = TodoFilter.All;
-        Persist();
-        RefreshAll();
     }
 
     public void BeginEditSlogan()
@@ -240,20 +191,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
         SloganEditBuffer = Slogan;
     }
 
-    public TodoState GetSnapshot() => _store.Snapshot();
-
-    public int ImportContent(string content, string extension)
-    {
-        var (items, slogan) = TodoPersistence.ParseImport(content, extension);
-        var added = _store.ImportItems(items, slogan);
-        if (added > 0 || !string.IsNullOrWhiteSpace(slogan))
-        {
-            Persist();
-            RefreshAll();
-        }
-        return added;
-    }
-
     private void Persist()
     {
         if (!string.IsNullOrEmpty(_storagePath))
@@ -265,31 +202,32 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void RefreshAll()
     {
         RefreshVisibleItems();
+        RefreshStats();
         OnPropertyChanged(nameof(Slogan));
-        OnPropertyChanged(nameof(ActiveFilter));
-        OnPropertyChanged(nameof(IsAllSelected));
-        OnPropertyChanged(nameof(IsInProgressSelected));
-        OnPropertyChanged(nameof(IsCompletedSelected));
         OnPropertyChanged(nameof(HasAnyItems));
         OnPropertyChanged(nameof(IsEmpty));
-        OnPropertyChanged(nameof(HasCompletedItems));
-        OnPropertyChanged(nameof(HasRemainingItems));
-        OnPropertyChanged(nameof(ShowMarkAllDone));
-        OnPropertyChanged(nameof(ShowFilterTabs));
-        OnPropertyChanged(nameof(ShowFinishAll));
-        OnPropertyChanged(nameof(ShowClearCompleted));
-        OnPropertyChanged(nameof(ShowClearAll));
-        OnPropertyChanged(nameof(ShowExportData));
         OnPropertyChanged(nameof(RemainingText));
     }
 
     private void RefreshVisibleItems()
     {
         VisibleItems.Clear();
-        foreach (var item in _store.GetFiltered(_activeFilter))
+        foreach (var item in _store.Items)
         {
             VisibleItems.Add(new TodoItemViewModel(item));
         }
+    }
+
+    private void RefreshStats()
+    {
+        DailyStats.Clear();
+        foreach (var bar in _store.GetRecentDailyStats(days: 7, maxBarHeight: 110.0))
+        {
+            DailyStats.Add(bar);
+        }
+        OnPropertyChanged(nameof(CompletedTodayCount));
+        OnPropertyChanged(nameof(CompletedLast7DaysCount));
+        OnPropertyChanged(nameof(StatsSummaryText));
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

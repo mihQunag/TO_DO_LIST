@@ -1,10 +1,6 @@
-﻿using System.IO;
-using System.Text;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Microsoft.Win32;
-using TodoWidget.Models;
 using TodoWidget.Services;
 using TodoWidget.ViewModels;
 
@@ -49,6 +45,8 @@ public partial class MainWindow : Window
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 
+    private void ToggleStats_Click(object sender, RoutedEventArgs e) => _vm.ToggleStatsView();
+
     private void AddButton_Click(object sender, RoutedEventArgs e)
     {
         _vm.AddNewItem();
@@ -79,14 +77,6 @@ public partial class MainWindow : Window
             _vm.DeleteItem(id);
         }
     }
-
-    private void MarkAllDone_Click(object sender, RoutedEventArgs e) => _vm.MarkAllDone();
-    private void ClearCompleted_Click(object sender, RoutedEventArgs e) => _vm.ClearCompleted();
-    private void ClearAll_Click(object sender, RoutedEventArgs e) => _vm.ClearAll();
-
-    private void FilterAll_Click(object sender, RoutedEventArgs e) => _vm.ActiveFilter = TodoFilter.All;
-    private void FilterInProgress_Click(object sender, RoutedEventArgs e) => _vm.ActiveFilter = TodoFilter.InProgress;
-    private void FilterCompleted_Click(object sender, RoutedEventArgs e) => _vm.ActiveFilter = TodoFilter.Completed;
 
     // Slogan inline edit (double-click)
     private void SloganText_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -213,43 +203,5 @@ public partial class MainWindow : Window
             _vm.ReorderItems(sourceId, targetVm.Id);
         }
         e.Handled = true;
-    }
-
-    // Export / Import (txt & json)
-    private void ExportData_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new SaveFileDialog
-        {
-            Title = "Export To-Do Data",
-            Filter = "JSON file (*.json)|*.json|Text file (*.txt)|*.txt",
-            FileName = "todos"
-        };
-
-        if (dialog.ShowDialog(this) != true)
-            return;
-
-        var snapshot = _vm.GetSnapshot();
-        var ext = Path.GetExtension(dialog.FileName).ToLowerInvariant();
-        var content = ext == ".txt"
-            ? TodoPersistence.ExportTxt(snapshot)
-            : TodoPersistence.ExportJson(snapshot);
-
-        File.WriteAllText(dialog.FileName, content, Encoding.UTF8);
-    }
-
-    private void ImportData_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new OpenFileDialog
-        {
-            Title = "Import To-Do Data",
-            Filter = "To-Do files (*.json;*.txt)|*.json;*.txt|JSON file (*.json)|*.json|Text file (*.txt)|*.txt"
-        };
-
-        if (dialog.ShowDialog(this) != true)
-            return;
-
-        var content = File.ReadAllText(dialog.FileName, Encoding.UTF8);
-        var ext = Path.GetExtension(dialog.FileName);
-        _vm.ImportContent(content, ext);
     }
 }

@@ -8,8 +8,6 @@ public static class WindowBlurHelper
 {
     private const int DwmwaWindowCornerPreference = 33;
     private const int DwmwcpRound = 2;
-    private const int DwmwaSystemBackdropType = 38;
-    private const int DwmsbtTransientWindow = 3; // Windows 11 Acrylic
 
     public static void EnableFrostedGlass(Window window)
     {
@@ -21,18 +19,12 @@ public static class WindowBlurHelper
         int cornerPreference = DwmwcpRound;
         DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref cornerPreference, sizeof(int));
 
-        // Try Windows 11 native Acrylic backdrop first
-        int backdropType = DwmsbtTransientWindow;
-        var hr = DwmSetWindowAttribute(hwnd, DwmwaSystemBackdropType, ref backdropType, sizeof(int));
-        if (hr == 0)
-            return;
-
-        // Fallback to Windows 10 SetWindowCompositionAttribute Acrylic blur
+        // Use Acrylic blur with ~70% transparency (low alpha tint 0x33 = ~20% frost tint)
         var accent = new AccentPolicy
         {
             AccentState = AccentState.AccentEnableAcrylicBlurBehind,
             AccentFlags = 2,
-            GradientColor = unchecked((int)0x99F5F9FC) // Soft translucent frost tint (AABBGGRR)
+            GradientColor = unchecked((int)0x33F6FAFD) // AABBGGRR: ~20% frost white tint
         };
 
         var accentSize = Marshal.SizeOf(accent);
