@@ -6,4 +6,5 @@ public sealed class TodoState
 
     public string Slogan { get; set; } = DefaultSlogan;
     public List<TodoItem> Items { get; set; } = new();
+    public Dictionary<string, int> DailyCompletionHistory { get; set; } = new();
 }

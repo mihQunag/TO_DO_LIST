@@ -6,4 +6,5 @@ public sealed class TodoItem
     public string Text { get; set; } = string.Empty;
     public bool IsCompleted { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? CompletedAt { get; set; }
 }

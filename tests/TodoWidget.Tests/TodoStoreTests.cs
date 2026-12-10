@@ -122,4 +122,57 @@ public class TodoStoreTests
         store.SetSlogan("   ");
         Assert.Equal(TodoState.DefaultSlogan, store.Slogan);
     }
+
+    [Fact]
+    public void Toggle_TracksDailyCompletionHistory_AndPreservesOnDelete()
+    {
+        var fixedDay = new DateOnly(2026, 12, 10);
+        var store = new TodoStore(todayProvider: () => fixedDay);
+
+        var a = store.Add("Task A")!;
+        var b = store.Add("Task B")!;
+
+        store.Toggle(a.Id);
+        store.Toggle(b.Id);
+        Assert.Equal(2, store.GetCompletedTodayCount());
+
+        // Unchecking decrements
+        store.Toggle(a.Id);
+        Assert.Equal(1, store.GetCompletedTodayCount());
+
+        // Deleting a completed task preserves history
+        store.Delete(b.Id);
+        Assert.Equal(1, store.GetCompletedTodayCount());
+    }
+
+    [Fact]
+    public void GetRecentDailyStats_ReturnsSevenDaysWithScaledBars()
+    {
+        var fixedDay = new DateOnly(2026, 12, 10);
+        var state = new TodoState
+        {
+            DailyCompletionHistory =
+            {
+                ["2026-12-08"] = 4,
+                ["2026-12-10"] = 2
+            }
+        };
+        var store = new TodoStore(state, () => fixedDay);
+
+        var bars = store.GetRecentDailyStats(days: 7, maxBarHeight: 100.0);
+
+        Assert.Equal(7, bars.Count);
+        Assert.Equal("2026-12-04", bars[0].DateKey);
+        Assert.Equal("2026-12-10", bars[6].DateKey);
+        Assert.True(bars[6].IsToday);
+        Assert.Equal("Today", bars[6].DayLabel);
+
+        // Max day (4) should hit 100.0, half day (2) should be 50.0, zero day should be 0.0
+        var dec8 = bars.Single(b => b.DateKey == "2026-12-08");
+        var dec9 = bars.Single(b => b.DateKey == "2026-12-09");
+        var dec10 = bars.Single(b => b.DateKey == "2026-12-10");
+        Assert.Equal(100.0, dec8.BarHeight);
+        Assert.Equal(0.0, dec9.BarHeight);
+        Assert.Equal(50.0, dec10.BarHeight);
+    }
 }

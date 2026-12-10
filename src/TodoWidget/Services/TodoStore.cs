@@ -1,3 +1,4 @@
+using System.Globalization;
 using TodoWidget.Models;
 
 namespace TodoWidget.Services;
@@ -5,6 +6,8 @@ namespace TodoWidget.Services;
 public sealed class TodoStore
 {
     private readonly List<TodoItem> _items;
+    private readonly Dictionary<string, int> _dailyHistory;
+    private readonly Func<DateOnly> _todayProvider;
 
     public string Slogan { get; private set; }
     public IReadOnlyList<TodoItem> Items => _items;
@@ -12,8 +15,10 @@ public sealed class TodoStore
     public int CompletedCount => _items.Count(i => i.IsCompleted);
     public int RemainingCount => _items.Count(i => !i.IsCompleted);
 
-    public TodoStore(TodoState? initialState = null)
+    public TodoStore(TodoState? initialState = null, Func<DateOnly>? todayProvider = null)
     {
+        _todayProvider = todayProvider ?? (() => DateOnly.FromDateTime(DateTime.Now));
+
         Slogan = string.IsNullOrWhiteSpace(initialState?.Slogan)
             ? TodoState.DefaultSlogan
             : initialState.Slogan.Trim();
@@ -25,9 +30,22 @@ public sealed class TodoStore
                 Id = string.IsNullOrWhiteSpace(i.Id) ? Guid.NewGuid().ToString("N") : i.Id,
                 Text = i.Text.Trim(),
                 IsCompleted = i.IsCompleted,
-                CreatedAt = i.CreatedAt == default ? DateTimeOffset.UtcNow : i.CreatedAt
+                CreatedAt = i.CreatedAt == default ? DateTimeOffset.UtcNow : i.CreatedAt,
+                CompletedAt = i.CompletedAt
             })
             .ToList() ?? new List<TodoItem>();
+
+        _dailyHistory = new Dictionary<string, int>(StringComparer.Ordinal);
+        if (initialState?.DailyCompletionHistory is not null)
+        {
+            foreach (var (key, count) in initialState.DailyCompletionHistory)
+            {
+                if (!string.IsNullOrWhiteSpace(key) && count > 0)
+                {
+                    _dailyHistory[key] = count;
+                }
+            }
+        }
     }
 
     public TodoItem? Add(string? text)
@@ -47,7 +65,23 @@ public sealed class TodoStore
         if (item is null)
             return false;
 
-        item.IsCompleted = !item.IsCompleted;
+        var today = _todayProvider();
+        if (!item.IsCompleted)
+        {
+            item.IsCompleted = true;
+            item.CompletedAt = new DateTimeOffset(today.ToDateTime(TimeOnly.FromDateTime(DateTime.Now)));
+            AdjustHistory(today, +1);
+        }
+        else
+        {
+            var recordedDate = item.CompletedAt.HasValue
+                ? DateOnly.FromDateTime(item.CompletedAt.Value.LocalDateTime)
+                : today;
+            item.IsCompleted = false;
+            item.CompletedAt = null;
+            AdjustHistory(recordedDate, -1);
+        }
+
         return true;
     }
 
@@ -93,22 +127,22 @@ public sealed class TodoStore
 
     public bool MarkAllDone()
     {
+        var today = _todayProvider();
         var changed = false;
         foreach (var item in _items)
         {
             if (!item.IsCompleted)
             {
                 item.IsCompleted = true;
+                item.CompletedAt = new DateTimeOffset(today.ToDateTime(TimeOnly.FromDateTime(DateTime.Now)));
+                AdjustHistory(today, +1);
                 changed = true;
             }
         }
         return changed;
     }
 
-    public int ClearCompleted()
-    {
-        return _items.RemoveAll(i => i.IsCompleted);
-    }
+    public int ClearCompleted() => _items.RemoveAll(i => i.IsCompleted);
 
     public int ClearAll()
     {
@@ -137,7 +171,8 @@ public sealed class TodoStore
                 Id = Guid.NewGuid().ToString("N"),
                 Text = trimmed,
                 IsCompleted = item.IsCompleted,
-                CreatedAt = item.CreatedAt == default ? DateTimeOffset.UtcNow : item.CreatedAt
+                CreatedAt = item.CreatedAt == default ? DateTimeOffset.UtcNow : item.CreatedAt,
+                CompletedAt = item.CompletedAt
             });
             added++;
         }
@@ -160,6 +195,50 @@ public sealed class TodoStore
         };
     }
 
+    public IReadOnlyList<DailyStatBar> GetRecentDailyStats(int days = 7, double maxBarHeight = 110.0)
+    {
+        if (days <= 0)
+            return Array.Empty<DailyStatBar>();
+
+        var today = _todayProvider();
+        var raw = new List<(DateOnly Date, string Key, int Count)>(days);
+        var maxCount = 0;
+
+        for (var offset = days - 1; offset >= 0; offset--)
+        {
+            var date = today.AddDays(-offset);
+            var key = FormatDateKey(date);
+            var count = _dailyHistory.TryGetValue(key, out var c) ? c : 0;
+            if (count > maxCount) maxCount = count;
+            raw.Add((date, key, count));
+        }
+
+        var result = new List<DailyStatBar>(days);
+        foreach (var (date, key, count) in raw)
+        {
+            var height = count == 0 || maxCount == 0
+                ? 0.0
+                : Math.Max(10.0, Math.Round((double)count / maxCount * maxBarHeight, 1));
+
+            result.Add(new DailyStatBar
+            {
+                DateKey = key,
+                DayLabel = date == today ? "Today" : date.ToString("ddd", CultureInfo.InvariantCulture),
+                ShortDate = date.ToString("MM/dd", CultureInfo.InvariantCulture),
+                Count = count,
+                BarHeight = height,
+                IsToday = date == today
+            });
+        }
+
+        return result;
+    }
+
+    public int GetCompletedCountForDate(DateOnly date)
+        => _dailyHistory.TryGetValue(FormatDateKey(date), out var count) ? count : 0;
+
+    public int GetCompletedTodayCount() => GetCompletedCountForDate(_todayProvider());
+
     public TodoState Snapshot()
     {
         return new TodoState
@@ -170,8 +249,24 @@ public sealed class TodoStore
                 Id = i.Id,
                 Text = i.Text,
                 IsCompleted = i.IsCompleted,
-                CreatedAt = i.CreatedAt
-            }).ToList()
+                CreatedAt = i.CreatedAt,
+                CompletedAt = i.CompletedAt
+            }).ToList(),
+            DailyCompletionHistory = new Dictionary<string, int>(_dailyHistory, StringComparer.Ordinal)
         };
     }
+
+    private void AdjustHistory(DateOnly date, int delta)
+    {
+        var key = FormatDateKey(date);
+        _dailyHistory.TryGetValue(key, out var current);
+        var next = current + delta;
+        if (next <= 0)
+            _dailyHistory.Remove(key);
+        else
+            _dailyHistory[key] = next;
+    }
+
+    public static string FormatDateKey(DateOnly date)
+        => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 }
