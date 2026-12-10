@@ -4,21 +4,33 @@
     <!-- Cartoon Font Family -->
     <FontFamily x:Key="CartoonFont">Comic Sans MS, Arial Rounded MT Bold, Segoe UI</FontFamily>
 
-    <!-- Pastel Neo-Brutalism + Ultra-Clear Frosted Glass Palette -->
-    <SolidColorBrush x:Key="InkBrush" Color="#1F1F1F"/>
-    <SolidColorBrush x:Key="MutedInkBrush" Color="#3F4745"/>
-    <SolidColorBrush x:Key="PlaceholderBrush" Color="#5F676D"/>
+    <!-- Pastel Neo-Brutalism + Liquid Glass Palette -->
+    <SolidColorBrush x:Key="InkBrush" Color="#1C1C1E"/>
+    <SolidColorBrush x:Key="MutedInkBrush" Color="#343A39"/>
+    <SolidColorBrush x:Key="PlaceholderBrush" Color="#4F565B"/>
 
-    <!-- High-transparency frosted glass (~82% transparent) -->
-    <SolidColorBrush x:Key="CardGlassBrush" Color="#26FFFFFF"/>
-    <SolidColorBrush x:Key="InputGlassBrush" Color="#55FFFFFF"/>
-    <SolidColorBrush x:Key="MintHeaderBrush" Color="#CC8CD8C7"/>
-    <SolidColorBrush x:Key="MintDoneBgBrush" Color="#A8CCF2E8"/>
-    <SolidColorBrush x:Key="CreamTaskBgBrush" Color="#A8FAF3E3"/>
-    <SolidColorBrush x:Key="PinkAccentBrush" Color="#CCFFD1E3"/>
-    <SolidColorBrush x:Key="PinkAccentHoverBrush" Color="#E6FFBDD7"/>
-    <SolidColorBrush x:Key="StatsBarMintBrush" Color="#D88CD8C7"/>
-    <SolidColorBrush x:Key="StatsBarTodayBrush" Color="#E6FFD1E3"/>
+    <!-- Liquid Glass Gradient: glossy top-left refraction, crystal-clear center, soft rim glow -->
+    <LinearGradientBrush x:Key="LiquidGlassBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#44FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#14FFFFFF" Offset="0.45"/>
+        <GradientStop Color="#22E8F4FF" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Specular inner rim highlight for Liquid Glass depth -->
+    <LinearGradientBrush x:Key="LiquidGlassRimBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#99FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#22FFFFFF" Offset="0.5"/>
+        <GradientStop Color="#66FFFFFF" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <SolidColorBrush x:Key="InputGlassBrush" Color="#3CFFFFFF"/>
+    <SolidColorBrush x:Key="MintHeaderBrush" Color="#B88CD8C7"/>
+    <SolidColorBrush x:Key="MintDoneBgBrush" Color="#88CCF2E8"/>
+    <SolidColorBrush x:Key="CreamTaskBgBrush" Color="#88FAF3E3"/>
+    <SolidColorBrush x:Key="PinkAccentBrush" Color="#B8FFD1E3"/>
+    <SolidColorBrush x:Key="PinkAccentHoverBrush" Color="#D8FFBDD7"/>
+    <SolidColorBrush x:Key="StatsBarMintBrush" Color="#CC8CD8C7"/>
+    <SolidColorBrush x:Key="StatsBarTodayBrush" Color="#D8FFD1E3"/>
 
     <!-- Pink Add Button (inside card) -->
     <Style x:Key="AddButtonStyle" TargetType="Button">
@@ -46,7 +58,7 @@
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource PinkAccentHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#FFA9CB"/>
+                            <Setter TargetName="Bd" Property="Background" Value="#E8FFA9CB"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -59,7 +71,7 @@
         <Setter Property="Width" Value="26"/>
         <Setter Property="Height" Value="24"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Background" Value="#88FFFFFF"/>
+        <Setter Property="Background" Value="#55FFFFFF"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -95,7 +107,7 @@
         <Setter Property="Width" Value="20"/>
         <Setter Property="Height" Value="20"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Background" Value="#B0FFFFFF"/>
+        <Setter Property="Background" Value="#77FFFFFF"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -129,7 +141,7 @@
         <Setter Property="Width" Value="24"/>
         <Setter Property="Height" Value="24"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Background" Value="#88FFFFFF"/>
+        <Setter Property="Background" Value="#55FFFFFF"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">

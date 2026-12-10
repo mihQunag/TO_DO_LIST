@@ -16,7 +16,7 @@
     <WindowChrome.WindowChrome>
         <WindowChrome GlassFrameThickness="-1"
                       CaptionHeight="0"
-                      CornerRadius="12"
+                      CornerRadius="8"
                       ResizeBorderThickness="6"/>
     </WindowChrome.WindowChrome>
 
@@ -26,13 +26,17 @@
         <conv:StringEmptyToVisibilityConverter x:Key="EmptyStrToVis"/>
     </Window.Resources>
 
-    <!-- Single Compact Frosted-Glass Card (thick bottom-right neo-brutalist border, zero text shadow) -->
-    <Border Background="{StaticResource CardGlassBrush}"
+    <!-- Liquid Glass Card: CornerRadius=8 matches Windows 11 DWMWCP_ROUND exactly (zero corner artifacts) -->
+    <Border Background="{StaticResource LiquidGlassBrush}"
             BorderBrush="{StaticResource InkBrush}"
-            BorderThickness="1.8,1.8,4,4"
-            CornerRadius="12"
+            BorderThickness="1.8,1.8,3.5,3.5"
+            CornerRadius="8"
             MouseLeftButtonDown="GlassSurface_MouseLeftButtonDown">
-        <Grid>
+        <!-- Specular Liquid Glass inner highlight rim -->
+        <Border BorderBrush="{StaticResource LiquidGlassRimBrush}"
+                BorderThickness="1.2"
+                CornerRadius="6">
+            <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="38"/>
                 <RowDefinition Height="*"/>
@@ -392,6 +396,7 @@
                            Foreground="{StaticResource InkBrush}"
                            VerticalAlignment="Center"/>
             </Border>
-        </Grid>
+            </Grid>
+        </Border>
     </Border>
 </Window>
