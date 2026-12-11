@@ -8,10 +8,14 @@ namespace TodoWidget.Services;
 public static class WindowBlurHelper
 {
     private const int DwmwaWindowCornerPreference = 33;
+    private const int DwmwaSystemBackdropType = 38;
     private const int DwmwcpRound = 2; // Exact 8px Windows 11 native corner radius
+    private const int DwmsbtNone = 1;  // Disable Windows 11 Mica/Acrylic override
 
     public static void EnableFrostedGlass(Window window)
     {
+        ArgumentNullException.ThrowIfNull(window);
+
         var hwnd = new WindowInteropHelper(window).Handle;
         if (hwnd == IntPtr.Zero)
             return;
@@ -23,20 +27,19 @@ public static class WindowBlurHelper
         }
 
         // 2. Extend DWM glass frame across the entire client area
-        var margins = new Margins { Left = -1, Right = -1, Top = -1, Bottom = -1 };
+        var margins = GetFullClientMargins();
         DwmExtendFrameIntoClientArea(hwnd, ref margins);
 
-        // 3. Apply native Windows 11 rounded corners (8px) to match the outer Border
+        // 3. Ensure Windows 11 does not apply a milky default Mica/Acrylic system backdrop
+        int backdropType = DwmsbtNone;
+        DwmSetWindowAttribute(hwnd, DwmwaSystemBackdropType, ref backdropType, sizeof(int));
+
+        // 4. Apply native Windows 11 rounded corners (8px) to match the outer Border
         int cornerPreference = DwmwcpRound;
         DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref cornerPreference, sizeof(int));
 
-        // 4. Enable crystal-clear Liquid Glass blur (Acrylic with ultra-light 6% tint)
-        var accent = new AccentPolicy
-        {
-            AccentState = AccentState.AccentEnableAcrylicBlurBehind,
-            AccentFlags = 2,
-            GradientColor = unchecked((int)0x10FFFFFF) // AABBGGRR: ~6% transparent glass sheen
-        };
+        // 5. Enable translucent DWM BlurBehind (avoids Windows 11 Acrylic's milky luminosity veil)
+        var accent = CreateLiquidGlassAccentPolicy();
 
         var accentSize = Marshal.SizeOf(accent);
         var accentPtr = Marshal.AllocHGlobal(accentSize);
@@ -57,6 +60,17 @@ public static class WindowBlurHelper
         }
     }
 
+    internal static Margins GetFullClientMargins() =>
+        new() { Left = -1, Right = -1, Top = -1, Bottom = -1 };
+
+    internal static AccentPolicy CreateLiquidGlassAccentPolicy() =>
+        new()
+        {
+            AccentState = AccentState.AccentEnableBlurBehind,
+            AccentFlags = 0,
+            GradientColor = 0
+        };
+
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
@@ -67,7 +81,7 @@ public static class WindowBlurHelper
     private static extern int SetWindowCompositionAttribute(IntPtr hwnd, ref WindowCompositionAttributeData data);
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct Margins
+    internal struct Margins
     {
         public int Left;
         public int Right;
@@ -75,7 +89,7 @@ public static class WindowBlurHelper
         public int Bottom;
     }
 
-    private enum AccentState
+    internal enum AccentState
     {
         AccentDisabled = 0,
         AccentEnableBlurBehind = 3,
@@ -83,7 +97,7 @@ public static class WindowBlurHelper
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct AccentPolicy
+    internal struct AccentPolicy
     {
         public AccentState AccentState;
         public int AccentFlags;

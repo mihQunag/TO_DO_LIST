@@ -6,24 +6,24 @@
 
     <!-- Pastel Neo-Brutalism + Liquid Glass Palette -->
     <SolidColorBrush x:Key="InkBrush" Color="#1C1C1E"/>
-    <SolidColorBrush x:Key="MutedInkBrush" Color="#343A39"/>
-    <SolidColorBrush x:Key="PlaceholderBrush" Color="#4F565B"/>
+    <SolidColorBrush x:Key="MutedInkBrush" Color="#2C3130"/>
+    <SolidColorBrush x:Key="PlaceholderBrush" Color="#484F54"/>
 
     <!-- Liquid Glass Gradient: glossy top-left refraction, crystal-clear center, soft rim glow -->
     <LinearGradientBrush x:Key="LiquidGlassBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#44FFFFFF" Offset="0.0"/>
-        <GradientStop Color="#14FFFFFF" Offset="0.45"/>
-        <GradientStop Color="#22E8F4FF" Offset="1.0"/>
+        <GradientStop Color="#48FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#2BFFFFFF" Offset="0.48"/>
+        <GradientStop Color="#36E8F4FF" Offset="1.0"/>
     </LinearGradientBrush>
 
     <!-- Specular inner rim highlight for Liquid Glass depth -->
     <LinearGradientBrush x:Key="LiquidGlassRimBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#99FFFFFF" Offset="0.0"/>
-        <GradientStop Color="#22FFFFFF" Offset="0.5"/>
-        <GradientStop Color="#66FFFFFF" Offset="1.0"/>
+        <GradientStop Color="#CCFFFFFF" Offset="0.0"/>
+        <GradientStop Color="#38FFFFFF" Offset="0.5"/>
+        <GradientStop Color="#88FFFFFF" Offset="1.0"/>
     </LinearGradientBrush>
 
-    <SolidColorBrush x:Key="InputGlassBrush" Color="#3CFFFFFF"/>
+    <SolidColorBrush x:Key="InputGlassBrush" Color="#52FFFFFF"/>
     <SolidColorBrush x:Key="MintHeaderBrush" Color="#B88CD8C7"/>
     <SolidColorBrush x:Key="MintDoneBgBrush" Color="#88CCF2E8"/>
     <SolidColorBrush x:Key="CreamTaskBgBrush" Color="#88FAF3E3"/>
