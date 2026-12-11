@@ -46,8 +46,8 @@ Tài liệu này mô tả đầy đủ các yêu cầu về chức năng, giao d
   - Loại bỏ tiêu đề lớn bên ngoài và loại bỏ hoàn toàn cột menu `OPEN` / các nút setting dư thừa.
   - Kích thước mặc định gọn nhẹ: **`340 × 310` px** (tối thiểu `285 × 240` px), hỗ trợ kéo góc để thay đổi kích thước.
 - **Hiệu ứng Liquid Glass (kính lỏng trong suốt):**
-  - Xóa nền đặc mặc định của WPF (`HwndTarget.CompositionTarget.BackgroundColor = Colors.Transparent`) và mở rộng khung DWM toàn vùng client (`DwmExtendFrameIntoClientArea`).
-  - Bật Acrylic blur với độ phủ màu cực thấp (`0x10FFFFFF`) kết hợp gradient phản sáng chéo (`LiquidGlassBrush`) và viền sáng specular bên trong (`LiquidGlassRimBrush`) để **nhìn xuyên rõ hình nền desktop phía sau**, không bị đục.
+  - Xóa nền đặc mặc định của WPF (`HwndTarget.CompositionTarget.BackgroundColor = Colors.Transparent`), tắt `DWMWA_SYSTEMBACKDROP_TYPE` (`DWMSBT_NONE`) và mở rộng khung DWM toàn vùng client (`DwmExtendFrameIntoClientArea`).
+  - Bật DWM `AccentEnableBlurBehind` (`AccentFlags = 0`, `GradientColor = 0`) thay cho Acrylic nhằm loại bỏ lớp phủ trắng đục (luminosity veil) trên Windows 11, kết hợp gradient phản sáng chéo (`LiquidGlassBrush`) và viền sáng specular bên trong (`LiquidGlassRimBrush`) để **nhìn xuyên rõ hình nền desktop phía sau**, không bị đục.
 - **Khớp góc bo Windows 11 (không thừa góc):**
   - Cửa sổ dùng `DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND` (8px) và `Border` ngoài khớp đúng `CornerRadius="8"` cùng `WindowChrome` (`GlassFrameThickness="-1"`, `CornerRadius="8"`), loại bỏ hoàn toàn phần viền trắng thừa ở 4 góc.
 - **Không bóng chữ (Zero Text Shadow):**
