@@ -64,7 +64,7 @@ Tài liệu này mô tả đầy đủ các yêu cầu về chức năng, giao d
 
 ### 3.2. Thành phần trong khung
 1. **Header (cao 38px):**
-   - Bên trái: Câu slogan mặc định `"Act Now, Simplify Life. ☕"` (double-click để sửa trực tiếp).
+   - Bên trái: Câu slogan mặc định `"Act Now, Simplify Life. ☕"` (chỉnh sửa qua menu chuột phải System Tray → `Edit Slogan`).
    - Góc trên bên phải: Nút chuyển đổi sang **Biểu đồ cột thống kê** (icon 3 cột) + nút đóng (`×`, ở bản demo).
 2. **Thân khung (Body):**
    - **Chế độ Danh sách (List View):**
@@ -117,6 +117,7 @@ Khi hoàn thiện từ bản demo sang widget desktop thực thụ giống Rainm
    - Đặt `ShowInTaskbar="False"` và cờ Win32 `WS_EX_TOOLWINDOW` để widget không chiếm chỗ trên thanh Taskbar.
 3. **System Tray & Menu ngữ cảnh:**
    - Thêm icon dưới khay hệ thống (System Tray) và menu chuột phải với các tùy chọn:
+     - **Edit Slogan (Đổi slogan):** Mở chế độ chỉnh sửa trực tiếp câu slogan trên widget (`Enter` để lưu, `Esc` để hủy).
      - **Lock Position (Khóa vị trí):** Bật/tắt khả năng kéo di chuyển widget để tránh lỡ tay kéo lệch.
      - **Opacity (Độ mờ):** Điều chỉnh mức độ trong suốt tổng thể của widget và lưu lại cấu hình.
      - **Remember Position & Size:** Tự động lưu tọa độ (`Left`, `Top`) và kích thước (`Width`, `Height`) khi di chuyển/resize, khôi phục đúng vị trí khi mở lại.

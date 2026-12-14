@@ -58,17 +58,14 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Slogan (Double-Click to Edit) -->
+                    <!-- Slogan (Edit via System Tray right-click menu) -->
                     <Grid Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,0">
                         <TextBlock Text="{Binding Slogan}"
                                    FontSize="13"
                                    FontWeight="Bold"
                                    Foreground="{StaticResource TextBrush}"
                                    TextTrimming="CharacterEllipsis"
-                                   Cursor="IBeam"
-                                   ToolTip="Double-click to edit slogan"
-                                   Visibility="{Binding IsEditingSlogan, Converter={StaticResource InvBoolToVis}}"
-                                   MouseLeftButtonDown="SloganText_MouseLeftButtonDown"/>
+                                   Visibility="{Binding IsEditingSlogan, Converter={StaticResource InvBoolToVis}}"/>
 
                         <TextBox x:Name="SloganEditBox"
                                  Text="{Binding SloganEditBuffer, UpdateSourceTrigger=PropertyChanged}"
@@ -166,7 +163,7 @@
                                    Margin="0,0,0,6"/>
                         <TextBlock Text="✔  Press Enter to add a new task." FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedTextBrush}" Margin="0,2"/>
                         <TextBlock Text="✔  Drag to reorder your to-dos." FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedTextBrush}" Margin="0,2"/>
-                        <TextBlock Text="✔  Double-click to edit slogan &amp; tasks." FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedTextBrush}" Margin="0,2"/>
+                        <TextBlock Text="✔  Double-click a task to edit." FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedTextBrush}" Margin="0,2"/>
                         <TextBlock Text="📊 Click chart icon to track progress." FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedTextBrush}" Margin="0,2"/>
                         <TextBlock Text="🔒 Saved locally on your PC." FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedTextBrush}" Margin="0,2"/>
                     </StackPanel>

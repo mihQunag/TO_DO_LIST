@@ -102,6 +102,7 @@ public partial class MainWindow : Window
             isPositionLocked: _settings.IsPositionLocked,
             currentOpacity: _settings.Opacity,
             startWithWindows: _settings.StartWithWindows,
+            onEditSlogan: () => Dispatcher.Invoke(BeginSloganEditFromTray),
             onLockChanged: isLocked =>
             {
                 Dispatcher.Invoke(() =>
@@ -225,19 +226,16 @@ public partial class MainWindow : Window
         }
     }
 
-    // Slogan inline edit (double-click)
-    private void SloganText_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    // Slogan inline edit (triggered via System Tray right-click menu)
+    private void BeginSloganEditFromTray()
     {
-        if (e.ClickCount == 2)
+        _vm.BeginEditSlogan();
+        Activate();
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
         {
-            _vm.BeginEditSlogan();
-            Dispatcher.BeginInvoke(() =>
-            {
-                SloganEditBox.Focus();
-                SloganEditBox.SelectAll();
-            });
-            e.Handled = true;
-        }
+            SloganEditBox.Focus();
+            SloganEditBox.SelectAll();
+        });
     }
 
     private void SloganEditBox_KeyDown(object sender, KeyEventArgs e)

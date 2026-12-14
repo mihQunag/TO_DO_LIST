@@ -54,6 +54,17 @@ public class DesktopWidgetTests
         Assert.Contains("ShowInTaskbar=\"False\"", xaml);
         Assert.DoesNotContain("CloseButton_Click", xaml);
         Assert.DoesNotContain("WindowCloseButtonStyle", xaml);
+        Assert.DoesNotContain("SloganText_MouseLeftButtonDown", xaml);
+    }
+
+    [Fact]
+    public void TrayIconService_ContainsEditSloganMenuItem()
+    {
+        var trayPath = Path.Combine(FindRepoRoot(), "src", "TodoWidget", "Services", "TrayIconService.cs");
+        var code = File.ReadAllText(trayPath);
+
+        Assert.Contains("\"Edit Slogan\"", code);
+        Assert.Contains("onEditSlogan", code);
     }
 
     private static string FindRepoRoot()

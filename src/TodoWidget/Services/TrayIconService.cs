@@ -21,6 +21,7 @@ public sealed class TrayIconService : IDisposable
         bool isPositionLocked,
         double currentOpacity,
         bool startWithWindows,
+        Action onEditSlogan,
         Action<bool> onLockChanged,
         Action<double> onOpacityChanged,
         Func<bool, bool> onStartWithWindowsChanged,
@@ -28,6 +29,9 @@ public sealed class TrayIconService : IDisposable
     {
         _icon = CreateTrayIcon();
         _menu = new Forms.ContextMenuStrip();
+
+        var editSloganItem = new Forms.ToolStripMenuItem("Edit Slogan");
+        editSloganItem.Click += (_, _) => onEditSlogan();
 
         _lockItem = new Forms.ToolStripMenuItem("Lock Position")
         {
@@ -68,6 +72,8 @@ public sealed class TrayIconService : IDisposable
         var exitItem = new Forms.ToolStripMenuItem("Exit");
         exitItem.Click += (_, _) => onExit();
 
+        _menu.Items.Add(editSloganItem);
+        _menu.Items.Add(new Forms.ToolStripSeparator());
         _menu.Items.Add(_lockItem);
         _menu.Items.Add(opacityMenu);
         _menu.Items.Add(_startupItem);
