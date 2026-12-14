@@ -86,6 +86,7 @@ Tài liệu này mô tả đầy đủ các yêu cầu về chức năng, giao d
 - **Chỉnh sửa trực tiếp (Inline Edit):** Double-click vào câu slogan hoặc nội dung bất kỳ task nào để sửa; `Enter` hoặc mất focus để lưu, `Esc` để hủy.
 - **Sắp xếp thứ tự:** Kéo thả (Drag & Drop) các thẻ task để đổi vị trí.
 - **Xóa task:** Click nút `×` bên phải từng thẻ.
+- **Tự động reset mỗi ngày mới:** Lưu `LastActiveDate` (`yyyy-MM-dd`) trong `todos.json`; khi mở ứng dụng vào ngày mới, khi chạy qua nửa đêm (timer 1 phút) hoặc khi máy vừa mở lại từ chế độ ngủ (`PowerModes.Resume`), danh sách task tự động reset 1 lần cho ngày mới nhưng vẫn giữ nguyên `Slogan` và `DailyCompletionHistory`.
 
 ### 4.2. Thống kê tiến độ bằng Biểu đồ cột
 - **Ghi nhận lịch sử theo ngày:**
@@ -97,9 +98,11 @@ Tài liệu này mô tả đầy đủ các yêu cầu về chức năng, giao d
   - Hiển thị 7 cột tương ứng 7 ngày gần nhất, tự động co giãn chiều cao cột theo ngày cao nhất (`maxBarHeight`), hiển thị số lượng trên đỉnh cột, nhãn ngày + `MM/dd` bên dưới; cột `Today` nổi bật màu hồng pastel.
 
 ### 4.3. Lưu trữ dữ liệu cục bộ
-- Tự động lưu và tải trạng thái (`Slogan`, `Items`, `DailyCompletionHistory`) dưới dạng JSON UTF-8 tại:
+- Tự động lưu và tải trạng thái (`Slogan`, `LastActiveDate`, `Items`, `DailyCompletionHistory`) dưới dạng JSON UTF-8 tại:
   `%APPDATA%\TodoWidget\todos.json`
-- Tự tạo thư mục nếu chưa có; nếu file thiếu hoặc hỏng JSON thì khôi phục an toàn về `TodoState` mặc định mà không crash.
+- Tự động lưu cấu hình widget (`Left`, `Top`, `Width`, `Height`, `IsPositionLocked`, `Opacity`, `StartWithWindows`) tại:
+  `%APPDATA%\TodoWidget\settings.json`
+- Tự tạo thư mục nếu chưa có; nếu file thiếu hoặc hỏng JSON thì khôi phục an toàn về giá trị mặc định mà không crash.
 
 ---
 
