@@ -112,4 +112,26 @@ public class MainViewModelTests
         Assert.Single(vm.VisibleItems);
         Assert.Equal("First", vm.VisibleItems[0].Text);
     }
+
+    [Fact]
+    public void CheckDailyReset_ClearsVisibleItemsAndRefreshesStatsOnNewDay()
+    {
+        var currentDay = new DateOnly(2026, 12, 14);
+        var store = new TodoStore(todayProvider: () => currentDay);
+        var vm = new MainViewModel(store);
+
+        vm.NewItemText = "Today task";
+        vm.AddNewItem();
+        vm.ToggleItem(vm.VisibleItems[0].Id);
+        Assert.Equal(1, vm.CompletedTodayCount);
+        Assert.False(vm.CheckDailyReset());
+
+        currentDay = new DateOnly(2026, 12, 15);
+        Assert.True(vm.CheckDailyReset());
+        Assert.True(vm.IsEmpty);
+        Assert.Empty(vm.VisibleItems);
+        Assert.Equal(0, vm.CompletedTodayCount);
+        Assert.Equal(1, vm.CompletedLast7DaysCount);
+        Assert.False(vm.CheckDailyReset());
+    }
 }

@@ -175,4 +175,51 @@ public class TodoStoreTests
         Assert.Equal(0.0, dec9.BarHeight);
         Assert.Equal(50.0, dec10.BarHeight);
     }
+
+    [Fact]
+    public void ResetIfNewDay_ClearsItemsOncePerNewDay_AndPreservesSloganAndHistory()
+    {
+        var currentDay = new DateOnly(2026, 12, 14);
+        var store = new TodoStore(todayProvider: () => currentDay);
+        store.SetSlogan("Stay Focused");
+        var task = store.Add("Finish report")!;
+        store.Toggle(task.Id);
+        store.Add("Call dentist");
+
+        // Same day: should not reset
+        Assert.False(store.ResetIfNewDay());
+        Assert.Equal(2, store.TotalCount);
+
+        // Next day: resets once and preserves slogan + completion history
+        currentDay = new DateOnly(2026, 12, 15);
+        Assert.True(store.ResetIfNewDay());
+        Assert.Equal(0, store.TotalCount);
+        Assert.Equal("2026-12-15", store.LastActiveDate);
+        Assert.Equal("Stay Focused", store.Slogan);
+        Assert.Equal(1, store.GetCompletedCountForDate(new DateOnly(2026, 12, 14)));
+
+        // Adding new tasks on the new day and checking again should not reset a second time
+        store.Add("New day task");
+        Assert.False(store.ResetIfNewDay());
+        Assert.Equal(1, store.TotalCount);
+    }
+
+    [Fact]
+    public void Constructor_WithPreviousLastActiveDate_ResetsItemsImmediately()
+    {
+        var state = new TodoState
+        {
+            Slogan = "Daily Focus",
+            LastActiveDate = "2026-12-13",
+            Items = { new TodoItem { Text = "Yesterday task" } },
+            DailyCompletionHistory = { ["2026-12-13"] = 3 }
+        };
+
+        var store = new TodoStore(state, todayProvider: () => new DateOnly(2026, 12, 14));
+
+        Assert.Equal(0, store.TotalCount);
+        Assert.Equal("2026-12-14", store.LastActiveDate);
+        Assert.Equal("Daily Focus", store.Slogan);
+        Assert.Equal(3, store.GetCompletedCountForDate(new DateOnly(2026, 12, 13)));
+    }
 }

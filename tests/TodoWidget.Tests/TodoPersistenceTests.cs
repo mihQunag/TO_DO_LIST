@@ -16,6 +16,7 @@ public class TodoPersistenceTests
             var original = new TodoState
             {
                 Slogan = "Stay Sharp!",
+                LastActiveDate = "2026-12-14",
                 Items =
                 {
                     new TodoItem { Text = "Math homework", IsCompleted = true },
@@ -27,6 +28,7 @@ public class TodoPersistenceTests
             var loaded = TodoPersistence.Load(filePath);
 
             Assert.Equal("Stay Sharp!", loaded.Slogan);
+            Assert.Equal("2026-12-14", loaded.LastActiveDate);
             Assert.Equal(2, loaded.Items.Count);
             Assert.Equal("Math homework", loaded.Items[0].Text);
             Assert.True(loaded.Items[0].IsCompleted);

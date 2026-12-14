@@ -10,6 +10,7 @@ public sealed class TodoStore
     private readonly Func<DateOnly> _todayProvider;
 
     public string Slogan { get; private set; }
+    public string LastActiveDate { get; private set; }
     public IReadOnlyList<TodoItem> Items => _items;
     public int TotalCount => _items.Count;
     public int CompletedCount => _items.Count(i => i.IsCompleted);
@@ -46,6 +47,33 @@ public sealed class TodoStore
                 }
             }
         }
+
+        var todayKey = FormatDateKey(_todayProvider());
+        var storedDate = initialState?.LastActiveDate?.Trim();
+        if (string.IsNullOrEmpty(storedDate))
+        {
+            LastActiveDate = todayKey;
+        }
+        else
+        {
+            LastActiveDate = storedDate;
+            ResetIfNewDay();
+        }
+    }
+
+    /// <summary>
+    /// Clears the to-do list once when the current date advances past <see cref="LastActiveDate"/>.
+    /// Preserves slogan and daily completion history.
+    /// </summary>
+    public bool ResetIfNewDay()
+    {
+        var todayKey = FormatDateKey(_todayProvider());
+        if (string.Equals(LastActiveDate, todayKey, StringComparison.Ordinal))
+            return false;
+
+        _items.Clear();
+        LastActiveDate = todayKey;
+        return true;
     }
 
     public TodoItem? Add(string? text)
@@ -244,6 +272,7 @@ public sealed class TodoStore
         return new TodoState
         {
             Slogan = Slogan,
+            LastActiveDate = LastActiveDate,
             Items = _items.Select(i => new TodoItem
             {
                 Id = i.Id,

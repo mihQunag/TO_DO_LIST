@@ -84,10 +84,32 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public MainViewModel(TodoStore? store = null, string? storagePath = null)
     {
         _storagePath = storagePath;
-        _store = store ?? new TodoStore(
-            string.IsNullOrEmpty(storagePath) ? null : TodoPersistence.Load(storagePath));
+        TodoState? loadedState = null;
+        if (store is null && !string.IsNullOrEmpty(storagePath))
+        {
+            loadedState = TodoPersistence.Load(storagePath);
+        }
+
+        _store = store ?? new TodoStore(loadedState);
         _sloganEditBuffer = _store.Slogan;
+
+        if (loadedState is not null &&
+            !string.Equals(loadedState.LastActiveDate, _store.LastActiveDate, StringComparison.Ordinal))
+        {
+            Persist();
+        }
+
         RefreshAll();
+    }
+
+    public bool CheckDailyReset()
+    {
+        if (!_store.ResetIfNewDay())
+            return false;
+
+        Persist();
+        RefreshAll();
+        return true;
     }
 
     public void ToggleStatsView()
