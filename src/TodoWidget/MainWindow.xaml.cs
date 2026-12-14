@@ -1,6 +1,9 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using TodoWidget.Models;
 using TodoWidget.Services;
 using TodoWidget.ViewModels;
 
@@ -9,19 +12,165 @@ namespace TodoWidget;
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _vm;
+    private readonly StartupRegistryService _startupService;
+    private readonly string _settingsPath;
+    private readonly WidgetSettings _settings;
+    private readonly DispatcherTimer _dailyResetTimer;
+    private TrayIconService? _trayIcon;
+    private bool _isLoaded;
     private Point _dragStartPoint;
     private TodoItemViewModel? _draggedItem;
 
     public MainWindow()
     {
         InitializeComponent();
+
         _vm = new MainViewModel(storagePath: TodoPersistence.DefaultFilePath);
         DataContext = _vm;
-        SourceInitialized += (_, _) => WindowBlurHelper.EnableFrostedGlass(this);
+
+        _settingsPath = WidgetSettingsService.DefaultFilePath;
+        _settings = WidgetSettingsService.Load(_settingsPath);
+        _startupService = new StartupRegistryService();
+        _settings.StartWithWindows = _startupService.IsEnabled();
+
+        ApplySettings(_settings);
+
+        SourceInitialized += (_, _) =>
+        {
+            WindowBlurHelper.EnableFrostedGlass(this);
+            DesktopWidgetHelper.PinToDesktop(this);
+        };
+
+        Loaded += (_, _) =>
+        {
+            _isLoaded = true;
+            InitializeTrayIcon();
+        };
+
+        LocationChanged += (_, _) => SaveBoundsIfReady();
+        SizeChanged += (_, _) => SaveBoundsIfReady();
+
+        _dailyResetTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMinutes(1)
+        };
+        _dailyResetTimer.Tick += (_, _) => _vm.CheckDailyReset();
+        _dailyResetTimer.Start();
+
+        SystemEvents.PowerModeChanged += OnPowerModeChanged;
+    }
+
+    private void ApplySettings(WidgetSettings settings)
+    {
+        Width = settings.Width;
+        Height = settings.Height;
+        Opacity = settings.Opacity;
+
+        if (settings.Left.HasValue && settings.Top.HasValue)
+        {
+            var (left, top) = WidgetSettingsService.ClampPositionToScreen(
+                settings.Left.Value,
+                settings.Top.Value,
+                Width,
+                Height,
+                SystemParameters.VirtualScreenLeft,
+                SystemParameters.VirtualScreenTop,
+                SystemParameters.VirtualScreenWidth,
+                SystemParameters.VirtualScreenHeight);
+
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = left;
+            Top = top;
+        }
+
+        ApplyLockState(settings.IsPositionLocked);
+    }
+
+    private void ApplyLockState(bool isLocked)
+    {
+        _settings.IsPositionLocked = isLocked;
+        ResizeMode = isLocked ? ResizeMode.NoResize : ResizeMode.CanResize;
+        WidgetWindowChrome.ResizeBorderThickness = isLocked ? new Thickness(0) : new Thickness(6);
+    }
+
+    private void InitializeTrayIcon()
+    {
+        if (_trayIcon is not null)
+            return;
+
+        _trayIcon = new TrayIconService(
+            isPositionLocked: _settings.IsPositionLocked,
+            currentOpacity: _settings.Opacity,
+            startWithWindows: _settings.StartWithWindows,
+            onLockChanged: isLocked =>
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    ApplyLockState(isLocked);
+                    PersistSettings();
+                });
+            },
+            onOpacityChanged: opacity =>
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    _settings.Opacity = opacity;
+                    Opacity = opacity;
+                    PersistSettings();
+                });
+            },
+            onStartWithWindowsChanged: enabled =>
+            {
+                var ok = _startupService.SetEnabled(enabled);
+                if (ok)
+                {
+                    _settings.StartWithWindows = enabled;
+                    PersistSettings();
+                }
+                return ok;
+            },
+            onExit: () => Dispatcher.Invoke(() => Application.Current.Shutdown()));
+    }
+
+    private void SaveBoundsIfReady()
+    {
+        if (!_isLoaded || WindowState != WindowState.Normal)
+            return;
+
+        _settings.Left = Left;
+        _settings.Top = Top;
+        _settings.Width = ActualWidth > 0 ? ActualWidth : Width;
+        _settings.Height = ActualHeight > 0 ? ActualHeight : Height;
+        PersistSettings();
+    }
+
+    private void PersistSettings()
+    {
+        WidgetSettingsService.Save(_settingsPath, _settings);
+    }
+
+    private void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == PowerModes.Resume)
+        {
+            Dispatcher.BeginInvoke(() => _vm.CheckDailyReset());
+        }
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _dailyResetTimer.Stop();
+        SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+        _trayIcon?.Dispose();
+        _trayIcon = null;
+        base.OnClosed(e);
     }
 
     private void GlassSurface_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (_settings.IsPositionLocked)
+            return;
+
         if (e.OriginalSource is FrameworkElement fe && IsInteractiveControl(fe))
             return;
 
@@ -42,8 +191,6 @@ public partial class MainWindow : Window
         }
         return false;
     }
-
-    private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 
     private void ToggleStats_Click(object sender, RoutedEventArgs e) => _vm.ToggleStatsView();
 
