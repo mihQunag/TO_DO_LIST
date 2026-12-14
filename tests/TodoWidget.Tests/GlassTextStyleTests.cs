@@ -20,9 +20,8 @@ public class GlassTextStyleTests
 
         Assert.Contains("Text=\"{Binding Slogan}\"", xaml);
         Assert.Contains("Foreground=\"{StaticResource TextBrush}\"", xaml);
-        // Usage tips: bold white, no dark muted ink left on the glass
-        Assert.Contains("FontSize=\"11\" FontWeight=\"Bold\" Foreground=\"{StaticResource MutedTextBrush}\"", xaml);
-        Assert.DoesNotContain("FontSize=\"11\" Foreground=\"{StaticResource MutedInkBrush}\"", xaml);
+        Assert.Contains("Foreground=\"{StaticResource MutedTextBrush}\"", xaml);
+        Assert.DoesNotContain("Usage Tips", xaml);
     }
 
     private static string ReadRepoFile(params string[] parts)

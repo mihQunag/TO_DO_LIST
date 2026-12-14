@@ -69,7 +69,7 @@ Tài liệu này mô tả đầy đủ các yêu cầu về chức năng, giao d
 2. **Thân khung (Body):**
    - **Chế độ Danh sách (List View):**
      - Thanh nhập việc mới + nút `Add` nằm **bên trong phần trên** của khung.
-     - Nếu danh sách trống: hiển thị khối `Usage Tips 💡` gọn gàng.
+     - Nếu danh sách trống: để trống gọn gàng trên nền kính trong suốt.
      - Nếu có việc: hiển thị danh sách cuộn dọc gồm các thẻ task (checkbox tròn bên trái, nội dung ở giữa, nút `×` bên phải).
    - **Chế độ Thống kê (Stats View):**
      - Hiển thị thẻ tóm tắt (`Today: X   •   Last 7 days: Y`) và vùng biểu đồ cột 7 ngày gần nhất.
