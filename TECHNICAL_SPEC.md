@@ -59,7 +59,8 @@ Tài liệu này mô tả đầy đủ các yêu cầu về chức năng, giao d
     - Nút `Add` & điểm nhấn: Hồng pastel (`#CCFFD1E3`).
     - Task chưa xong: Vàng kem pastel (`#88FAF3E3`).
     - Task đã xong & cột biểu đồ thường: Xanh mint pastel (`#88CCF2E8` / `#CC8CD8C7`).
-    - Nét viền & chữ chính: Đen mực (`#1C1C1E`).
+    - Nét viền: Đen mực (`#1C1C1E`).
+    - Chữ trên nền kính: Trắng đậm (`TextBrush` `#FFFFFFFF`, `MutedTextBrush` `#F0FFFFFF`, `FontWeight="Bold"`); chữ trên nền pastel (task, nút `Add`, ô sửa) giữ màu đen mực để dễ đọc.
 
 ### 3.2. Thành phần trong khung
 1. **Header (cao 38px):**
