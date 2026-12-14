@@ -7,7 +7,11 @@
     <!-- Pastel Neo-Brutalism + Liquid Glass Palette -->
     <SolidColorBrush x:Key="InkBrush" Color="#1C1C1E"/>
     <SolidColorBrush x:Key="MutedInkBrush" Color="#2C3130"/>
-    <SolidColorBrush x:Key="PlaceholderBrush" Color="#484F54"/>
+    <SolidColorBrush x:Key="PlaceholderBrush" Color="#C8FFFFFF"/>
+
+    <!-- White text for content drawn directly on the glass -->
+    <SolidColorBrush x:Key="TextBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#F0FFFFFF"/>
 
     <!-- Liquid Glass Gradient: glossy top-left refraction, crystal-clear center, soft rim glow -->
     <LinearGradientBrush x:Key="LiquidGlassBrush" StartPoint="0,0" EndPoint="1,1">
