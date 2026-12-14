@@ -17,8 +17,8 @@ public class WindowBlurHelperTests
     }
 
     [Theory]
-    [InlineData(1.0, 341, 311, 16)]
-    [InlineData(1.5, 511, 466, 24)]
+    [InlineData(1.0, 340, 310, 16)]
+    [InlineData(1.5, 510, 465, 24)]
     public void ComputeRoundedRegion_ScalesToDevicePixels(double scale, int right, int bottom, int ellipse)
     {
         var r = WindowBlurHelper.ComputeRoundedRegion(340, 310, scale, scale, WindowBlurHelper.CornerRadius);
@@ -30,13 +30,15 @@ public class WindowBlurHelperTests
     }
 
     [Fact]
-    public void MainWindow_IsLayeredSoBlurShowsDesktop()
+    public void MainWindow_IsLayeredWithRoundedWindowChrome()
     {
         var xamlPath = Path.Combine(FindRepoRoot(), "src", "TodoWidget", "MainWindow.xaml");
         var xaml = File.ReadAllText(xamlPath);
 
         Assert.Contains("AllowsTransparency=\"True\"", xaml);
         Assert.Contains("GlassFrameThickness=\"0\"", xaml);
+        Assert.Contains("CornerRadius=\"8\"", xaml);
+        Assert.DoesNotContain("CornerRadius=\"0\"", xaml);
     }
 
     [Fact]

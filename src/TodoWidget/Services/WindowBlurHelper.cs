@@ -13,6 +13,8 @@ namespace TodoWidget.Services;
 public static class WindowBlurHelper
 {
     public const double CornerRadius = 8.0;
+    private const int DwmwaWindowCornerPreference = 33;
+    private const int DwmwcpRound = 2; // 8px Windows 11 native rounded corners
 
     public static void EnableFrostedGlass(Window window)
     {
@@ -22,10 +24,15 @@ public static class WindowBlurHelper
         if (hwnd == IntPtr.Zero)
             return;
 
+        // Clip DWM blur cleanly on Windows 11 (8px anti-aliased rounded corners)
+        int cornerPreference = DwmwcpRound;
+        DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref cornerPreference, sizeof(int));
+
         ApplyAccent(hwnd, CreateLiquidGlassAccentPolicy());
 
-        // The blur covers the whole window rectangle; clip it to the card's rounded corners.
+        // Also clip the Win32 window region to match the card's 8px rounded corners
         ApplyRoundedRegion(window, hwnd);
+        window.Loaded += (_, _) => ApplyRoundedRegion(window, hwnd);
         window.SizeChanged += (_, _) => ApplyRoundedRegion(window, hwnd);
         window.DpiChanged += (_, _) => ApplyRoundedRegion(window, hwnd);
     }
@@ -42,8 +49,8 @@ public static class WindowBlurHelper
     internal static (int Right, int Bottom, int EllipseWidth, int EllipseHeight) ComputeRoundedRegion(
         double width, double height, double dpiScaleX, double dpiScaleY, double cornerRadius)
     {
-        var right = (int)Math.Round(width * dpiScaleX) + 1;
-        var bottom = (int)Math.Round(height * dpiScaleY) + 1;
+        var right = (int)Math.Round(width * dpiScaleX);
+        var bottom = (int)Math.Round(height * dpiScaleY);
         var ellipseW = (int)Math.Round(cornerRadius * 2 * dpiScaleX);
         var ellipseH = (int)Math.Round(cornerRadius * 2 * dpiScaleY);
         return (right, bottom, ellipseW, ellipseH);
@@ -87,6 +94,9 @@ public static class WindowBlurHelper
             Marshal.FreeHGlobal(accentPtr);
         }
     }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
     [DllImport("user32.dll")]
     private static extern int SetWindowCompositionAttribute(IntPtr hwnd, ref WindowCompositionAttributeData data);
