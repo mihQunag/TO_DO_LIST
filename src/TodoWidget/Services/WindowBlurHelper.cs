@@ -5,12 +5,14 @@ using System.Windows.Media;
 
 namespace TodoWidget.Services;
 
+/// <summary>
+/// Liquid Glass effect for a layered WPF window (AllowsTransparency=True).
+/// A non-layered window with an extended DWM frame is painted solid white on Windows 11,
+/// so the window must be layered for the accent blur to show the desktop through.
+/// </summary>
 public static class WindowBlurHelper
 {
-    private const int DwmwaWindowCornerPreference = 33;
-    private const int DwmwaSystemBackdropType = 38;
-    private const int DwmwcpRound = 2; // Exact 8px Windows 11 native corner radius
-    private const int DwmsbtNone = 1;  // Disable Windows 11 Mica/Acrylic override
+    public const double CornerRadius = 8.0;
 
     public static void EnableFrostedGlass(Window window)
     {
@@ -20,27 +22,53 @@ public static class WindowBlurHelper
         if (hwnd == IntPtr.Zero)
             return;
 
-        // 1. Clear WPF's default opaque HwndTarget background so DWM glass shows through
-        if (HwndSource.FromHwnd(hwnd)?.CompositionTarget is { } compositionTarget)
+        ApplyAccent(hwnd, CreateLiquidGlassAccentPolicy());
+
+        // The blur covers the whole window rectangle; clip it to the card's rounded corners.
+        ApplyRoundedRegion(window, hwnd);
+        window.SizeChanged += (_, _) => ApplyRoundedRegion(window, hwnd);
+        window.DpiChanged += (_, _) => ApplyRoundedRegion(window, hwnd);
+    }
+
+    internal static AccentPolicy CreateLiquidGlassAccentPolicy() =>
+        new()
         {
-            compositionTarget.BackgroundColor = Colors.Transparent;
-        }
+            AccentState = AccentState.AccentEnableBlurBehind,
+            AccentFlags = 0,
+            GradientColor = 0
+        };
 
-        // 2. Extend DWM glass frame across the entire client area
-        var margins = GetFullClientMargins();
-        DwmExtendFrameIntoClientArea(hwnd, ref margins);
+    /// <summary>Rounded region in device pixels: (right, bottom, ellipseWidth, ellipseHeight).</summary>
+    internal static (int Right, int Bottom, int EllipseWidth, int EllipseHeight) ComputeRoundedRegion(
+        double width, double height, double dpiScaleX, double dpiScaleY, double cornerRadius)
+    {
+        var right = (int)Math.Round(width * dpiScaleX) + 1;
+        var bottom = (int)Math.Round(height * dpiScaleY) + 1;
+        var ellipseW = (int)Math.Round(cornerRadius * 2 * dpiScaleX);
+        var ellipseH = (int)Math.Round(cornerRadius * 2 * dpiScaleY);
+        return (right, bottom, ellipseW, ellipseH);
+    }
 
-        // 3. Ensure Windows 11 does not apply a milky default Mica/Acrylic system backdrop
-        int backdropType = DwmsbtNone;
-        DwmSetWindowAttribute(hwnd, DwmwaSystemBackdropType, ref backdropType, sizeof(int));
+    private static void ApplyRoundedRegion(Window window, IntPtr hwnd)
+    {
+        if (window.ActualWidth <= 0 || window.ActualHeight <= 0)
+            return;
 
-        // 4. Apply native Windows 11 rounded corners (8px) to match the outer Border
-        int cornerPreference = DwmwcpRound;
-        DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref cornerPreference, sizeof(int));
+        var dpi = VisualTreeHelper.GetDpi(window);
+        var (right, bottom, ew, eh) = ComputeRoundedRegion(
+            window.ActualWidth, window.ActualHeight, dpi.DpiScaleX, dpi.DpiScaleY, CornerRadius);
 
-        // 5. Enable translucent DWM BlurBehind (avoids Windows 11 Acrylic's milky luminosity veil)
-        var accent = CreateLiquidGlassAccentPolicy();
+        var region = CreateRoundRectRgn(0, 0, right, bottom, ew, eh);
+        if (region == IntPtr.Zero)
+            return;
 
+        // On success the system owns the region; free it only on failure.
+        if (SetWindowRgn(hwnd, region, true) == 0)
+            DeleteObject(region);
+    }
+
+    private static void ApplyAccent(IntPtr hwnd, AccentPolicy accent)
+    {
         var accentSize = Marshal.SizeOf(accent);
         var accentPtr = Marshal.AllocHGlobal(accentSize);
         try
@@ -60,34 +88,17 @@ public static class WindowBlurHelper
         }
     }
 
-    internal static Margins GetFullClientMargins() =>
-        new() { Left = -1, Right = -1, Top = -1, Bottom = -1 };
-
-    internal static AccentPolicy CreateLiquidGlassAccentPolicy() =>
-        new()
-        {
-            AccentState = AccentState.AccentEnableBlurBehind,
-            AccentFlags = 0,
-            GradientColor = 0
-        };
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref Margins margins);
-
     [DllImport("user32.dll")]
     private static extern int SetWindowCompositionAttribute(IntPtr hwnd, ref WindowCompositionAttributeData data);
 
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct Margins
-    {
-        public int Left;
-        public int Right;
-        public int Top;
-        public int Bottom;
-    }
+    [DllImport("gdi32.dll")]
+    private static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom, int ellipseW, int ellipseH);
+
+    [DllImport("user32.dll")]
+    private static extern int SetWindowRgn(IntPtr hwnd, IntPtr hRgn, bool redraw);
+
+    [DllImport("gdi32.dll")]
+    private static extern bool DeleteObject(IntPtr hObject);
 
     internal enum AccentState
     {

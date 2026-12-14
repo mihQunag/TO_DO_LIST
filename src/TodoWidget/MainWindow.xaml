@@ -9,14 +9,16 @@
         MinHeight="240"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
+        AllowsTransparency="True"
         ResizeMode="CanResize"
         Background="Transparent"
         FontFamily="{StaticResource CartoonFont}">
 
+    <!-- Layered window (AllowsTransparency) is required for the DWM blur to see the desktop -->
     <WindowChrome.WindowChrome>
-        <WindowChrome GlassFrameThickness="-1"
+        <WindowChrome GlassFrameThickness="0"
                       CaptionHeight="0"
-                      CornerRadius="8"
+                      CornerRadius="0"
                       ResizeBorderThickness="6"/>
     </WindowChrome.WindowChrome>
 
